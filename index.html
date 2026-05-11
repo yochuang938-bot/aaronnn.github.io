@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>服務說明（行動電子版）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        :root {
+            --ios-bg: #F2F2F7;
+            --ios-blue: #007AFF;
+            --line-green: #06C755; 
+            --ios-text: #1C1C1E; 
+            --ios-secondary: #8E8E93;
+            --ios-separator: #C6C6C8;
+            --apple-smooth: cubic-bezier(0.28, 0.11, 0.32, 1);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+            background-color: var(--ios-bg);
+            color: var(--ios-text);
+            -webkit-font-smoothing: antialiased;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 密碼驗證層 */
+        #auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-color: rgba(242, 242, 247, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s var(--apple-smooth);
+        }
+
+        .auth-card {
+            width: 85%;
+            max-width: 320px;
+            background: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .password-input {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #E5E5EA;
+            border-radius: 12px;
+            padding: 0 15px;
+            font-size: 20px;
+            text-align: center;
+            letter-spacing: 5px;
+            margin: 15px 0;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .auth-btn {
+            background-color: var(--line-green);
+            color: white;
+            width: 100%;
+            height: 44px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .shake { animation: shake 0.4s var(--apple-smooth) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+            40%, 60% { transform: translate3d(3px, 0, 0); }
+        }
+
+        #main-content { opacity: 0; transition: opacity 0.6s var(--apple-smooth); visibility: hidden; }
+        
+        .ios-nav-balanced {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            min-height: calc(env(safe-area-inset-top, 20px) + 64px);
+            padding-top: env(safe-area-inset-top, 20px);
+            background-color: var(--line-green);
+        }
+        
+        .ios-group { background-color: #FFFFFF; border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+        .ios-row { position: relative; padding: 20px 16px; }
+        .ios-row:not(:last-child)::after { content: ""; position: absolute; bottom: 0; right: 16px; left: 16px; height: 0.5px; background-color: var(--ios-separator); opacity: 0.6; }
+        
+        .indicator-bar { width: 4px; height: 16px; border-radius: 2px; margin-right: 12px; background-color: var(--line-green); }
+
+        /* Accordion Style */
+        .ios-accordion-item { 
+            background-color: #F9F9FB; 
+            border-radius: 12px; 
+            margin-bottom: 8px; 
+            overflow: hidden;
+            transition: all 0.4s var(--apple-smooth);
+            will-change: transform;
+        }
+        
+        .accordion-header { width: 100%; padding: 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+        .accordion-title { font-size: 15px; font-weight: 600; color: var(--ios-text); }
+        
+        .accordion-panel {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s var(--apple-smooth), opacity 0.4s var(--apple-smooth);
+            opacity: 0;
+        }
+        
+        .is-expanded { background-color: #FFFFFF; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .is-expanded .accordion-panel { grid-template-rows: 1fr; opacity: 1; }
+        
+        .accordion-text { 
+            padding: 0 16px 20px 16px; 
+            font-size: 13px; 
+            color: #3A3A3C; 
+            line-height: 1.6; 
+            text-align: justify; 
+            word-break: break-all;
+            overflow: hidden; 
+        }
+        
+        .accordion-chevron { transition: transform 0.4s var(--apple-smooth); color: var(--ios-secondary); }
+        .is-expanded .accordion-chevron { transform: rotate(180deg); color: var(--ios-text); }
+        
+        .premium-apple-btn { background: #F2F2F7; border-radius: 12px; margin-top: 10px; overflow: hidden; }
+        .details-panel {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s var(--apple-smooth), opacity 0.4s var(--apple-smooth);
+            opacity: 0;
+        }
+        .is-open .details-panel { grid-template-rows: 1fr; opacity: 1; }
+        .chevron-icon { transition: transform 0.4s var(--apple-smooth); }
+        .is-open .chevron-icon { transform: rotate(180deg); }
+
+        .content-text { 
+            font-size: 14px; 
+            line-height: 1.6; 
+            color: var(--ios-text); 
+            text-align: justify; 
+            word-break: break-all;
+        }
+        .ios-section-title { font-size: 16px; font-weight: 700; color: var(--ios-text); }
+        .safe-bottom { padding-bottom: 80px; }
+
+        /* 指定段落優化：避頭尾點與避免孤字 */
+        .no-orphan-para {
+            text-align: justify;
+            word-break: break-all;
+            letter-spacing: -0.012em;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 密碼驗證層 -->
+    <div id="auth-overlay">
+        <div class="auth-card">
+            <div class="flex justify-center mb-4 text-[#06C755]">
+                <i data-lucide="lock" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-lg font-bold text-gray-800">請輸入查看密碼</h2>
+            <input type="password" id="passwordField" class="password-input" placeholder="••••" maxlength="8">
+            <button onclick="verifyPassword()" class="auth-btn">驗證並解鎖</button>
+        </div>
+    </div>
+
+    <!-- 主體內容 -->
+    <div id="main-content">
+        <nav class="ios-nav-balanced text-left px-5">
+            <h1 class="text-[17px] font-bold text-white tracking-tight">服務說明（行動電子版）</h1>
+        </nav>
+        
+        <main class="max-w-[430px] mx-auto px-4 mt-6 safe-bottom">
+            <div class="ios-group shadow-sm">
+                <!-- 關於陶瓷美學專案 -->
+                <div class="ios-row">
+                    <span class="ios-section-title block mb-2">關於陶瓷美學專案</span>
+                    <p class="content-text">本項目旨在透過陶瓷材質，針對個人需求進行牙齒色澤與外觀比例的客製化調整。最終呈現的效果，會受個人原有牙齒條件、口腔狀況及後續維護習慣影響而有所不同。為確保行程效率，我方會先彙整您的需求，轉交由當地具備資格之人員進行初步評估。相關細節將於出發前與您確認並達成共識，作為後續行程安排的依據。</p>
+                </div>
+
+                <!-- 服務與技術說明 -->
+                <div class="ios-row">
+                    <span class="ios-section-title block mb-4">服務與技術說明</span>
+                    <div class="flex flex-col">
+                        <div id="item-new" class="ios-accordion-item">
+                            <div onclick="toggleAccordion('item-new')" class="accordion-header">
+                                <div class="flex items-center">
+                                    <div class="indicator-bar"></div>
+                                    <span class="accordion-title">服務適用範圍說明</span>
+                                </div>
+                                <i data-lucide="chevron-down" class="accordion-chevron w-5 h-5"></i>
+                            </div>
+                            <div class="accordion-panel">
+                                <div class="accordion-text">
+                                    本項服務係依個人條件進行之客製化外觀規劃。若您對目前齒色有調整期待、希望優化視覺比例的一致性，或牙齒排列存在輕微間隙而有整體外觀調整需求者，均屬本專案可進一步評估之範圍。然而，為確保後續規劃的穩定性，若目前有牙周狀況不穩定、口腔基礎條件需優先處理，或牙體缺損範圍較大等情形，建議應先完成相關基礎處置並經專業評估後，再進入後續的外觀規劃流程。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="item-1" class="ios-accordion-item">
+                            <div onclick="toggleAccordion('item-1')" class="accordion-header">
+                                <div class="flex items-center">
+                                    <div class="indicator-bar"></div>
+                                    <span class="accordion-title">前期評估與調整說明</span>
+                                </div>
+                                <i data-lucide="chevron-down" class="accordion-chevron w-5 h-5"></i>
+                            </div>
+                            <div class="accordion-panel">
+                                <div class="accordion-text">
+                                    在正式啟動規劃前，需依個人基礎條件進行整體評估。為確保後續材料的貼合度與穩定性，技術人員將依據實際情況，針對部分牙齒表面進行必要的技術處理。在準備與適應期間，因個人感知差異，部分人可能會有短暫的異物感或不適，此屬常見之適應過程。相關感受與恢復所需時間，仍會因個人牙齒狀態及體質而有所不同，建議於行程中與現場技術人員保持溝通，以利即時掌握適應狀況。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="item-2" class="ios-accordion-item">
+                            <div onclick="toggleAccordion('item-2')" class="accordion-header">
+                                <div class="flex items-center">
+                                    <div class="indicator-bar"></div>
+                                    <span class="accordion-title">設計原則與使用建議</span>
+                                </div>
+                                <i data-lucide="chevron-down" class="accordion-chevron w-5 h-5"></i>
+                            </div>
+                            <div class="accordion-panel">
+                                <div class="accordion-text">
+                                    本專案所採用之材質，其色澤與形態均會依據個人基礎條件與整體比例進行客製化規劃。完成後的實際狀態與維護年限，將取決於日常的清潔習慣與使用方式。為維護材料的穩定性與視覺美感，建議在日常使用時，應避免讓該部位承受過度外力，或直接咬合高硬度的食物。透過良好的使用習慣與定期維護，方能有效確保美學成果長久呈現。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="item-3" class="ios-accordion-item">
+                            <div onclick="toggleAccordion('item-3')" class="accordion-header">
+                                <div class="flex items-center">
+                                    <div class="indicator-bar"></div>
+                                    <span class="accordion-title">配置確認與最終成型</span>
+                                </div>
+                                <i data-lucide="chevron-down" class="accordion-chevron w-5 h-5"></i>
+                            </div>
+                            <div class="accordion-panel">
+                                <div class="accordion-text">
+                                    本專案之材質將透過專用技術與牙齒表面進行結合。於最終固定前，現場將針對外觀比例與貼合度進行最後確認，並依據實際呈現狀況進行細微調整，以確保最終形態與原規劃方向一致。此階段是整體流程中關鍵的溝通環節，建議您應即時回饋個人感受與細節需求，俾利現場技術團隊能依據您的實際狀況，進行相應的精確微調與後續安排。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 服務角色與權責說明 -->
+                <div class="ios-row">
+                    <span class="ios-section-title block mb-2">服務角色與權責說明</span>
+                    <p class="content-text">本專案涉及之現場技術對接，包含現況確認、專業美學建議及實際技術執行，均由當地合法設立之機構及具備相關資格之技術人員負責。我方服務範疇界定為「專案行程管理與行政對接」，主要負責商務行程協助、跨國資源整合及整體事務之協調安排，並不涉及任何現場專業判斷或具醫療性質之行為。為保障您的權利，所有關於現場執行的細節與最終技術方案，均應以現場專業技術人員之說明與雙方溝通結果為最終依據。我方的職責在於確保行程的順暢度，並在行政事務上協助您與執行團隊達成精準對接。</p>
+                </div>
+
+                <!-- 專案預約與行政規劃作業說明 -->
+                <div class="ios-row">
+                    <span class="ios-section-title block mb-2">專案預約與行政規劃作業說明</span>
+                    <p class="content-text mb-4">本項定金係作為委託我方執行「專案行程規劃」與「行政預約作業」之依據。於雙方確認合作後，我方將依約啟動相關資源（包含但不限於交通住宿預訂、技術執行團隊時段對接及行程規畫）之安排。該項費用於專案啟動後即產生相關行政勞務支出，並於整體行程完成後，全額抵充為本次專案服務費用之一部分。</p>
+                    <div id="panel-deposit" class="premium-apple-btn">
+                        <div onclick="toggleDetails('panel-deposit')" class="w-full flex items-center justify-between p-4 cursor-pointer">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="info" class="w-4 h-4 text-gray-500"></i>
+                                <span class="text-[14px] text-gray-800 font-medium">行程變更與相關資源成本約定</span>
+                            </div>
+                            <i data-lucide="chevron-down" class="chevron-icon w-5 h-5"></i>
+                        </div>
+                        <div class="details-panel">
+                            <div class="overflow-hidden">
+                                <p class="text-[12.5px] text-[#8E8E93] text-justify p-4 pt-0 word-break-all">當我方完成上述預約作業後，即進入行程執行階段。由於相關資源已依約進行專屬配置，相關費用係作為行程啟動之對價，原則上不予退還，亦不因實際項目之金額差異進行調整。若因個人因素需申請行程調整、延期或取消，導致已產生之行政規費或預訂損害，均由委託人自行承擔；倘實際支出超出預約費用涵蓋範圍，其差額部分仍需補足。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 專案項目之整體性與資源約定 -->
+                <div class="ios-row">
+                    <span class="ios-section-title block mb-2">專案項目之整體性與資源約定</span>
+                    <p class="content-text">本專案所包含之規劃諮詢、交通對接及住宿安排等內容，均屬整體行程之行政配套，係由我方依據專業經驗進行之資源整合配置。上述項目為專案整體服務之核心組成，與行程規劃同步啟動。為維護專案執行之品質與效率，所有配套資源均為專屬預留。如因個人因素未實際使用部分項目，由於相關行政作業與預約成本已依原計畫產生，故不另行提供折現、退費或其他形式之抵扣調整。</p>
+                </div>
+
+                <!-- 後續維護與配套支援 -->
+                <div class="ios-row">
+                    <span class="ios-section-title block mb-2">後續維護與配套支援</span>
+                    <div class="content-text mb-4">自專案完成日起，我方提供為期兩年的維護事務對接。於正常使用情況下，若非外力碰撞或人為損耗所致之材質異常，我方將於保障期間內協助您與原團隊進行後續對接。若後續有修補或重新製作之需求，技術方案將由執行方依實際狀況評估，並於雙方達成共識後安排。相關衍生費用將依處理內容另行計算，於兩年維護期內，單顆技術處理之行政規費約自新台幣六千元起，具體仍依現場評估與當時資源成本為準。</div>
+                    <div id="panel-air" class="premium-apple-btn">
+                        <div onclick="toggleDetails('panel-air')" class="w-full flex items-center justify-between p-4 cursor-pointer">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="plane" class="w-4 h-4 text-gray-500"></i>
+                                <span class="text-[14px] text-gray-800 font-medium">黃金適應期之配套支援說明</span>
+                            </div>
+                            <i data-lucide="chevron-down" class="chevron-icon w-5 h-5"></i>
+                        </div>
+                        <div class="details-panel">
+                            <div class="overflow-hidden">
+                                <p class="text-[12.5px] text-[#8E8E93] p-4 pt-0 no-orphan-para">為確保專案完成後之適應狀況與美學效果之穩定，本專案提供自完成日起六個月內之「黃金適應期技術對接」支援。若經雙方確認確有後續調整之必要，且需返回原執行地進行對接時，我方將協助規劃並負擔一趟往返之機票資源。本項資源之範疇僅限於往返機票之訂購與安排，不包含當地之地面交通、住宿及其他個人衍生費用。相關作業須由我方統一辦理，為確保行政流程之嚴謹，本項支援僅限使用一次，並須於有效期限內完成申請。逾期未使用、由委託人自行安排、或因個人因素不予配合者，視同放棄該項權益，該項資源不另行補發、折現或折抵本專案之其他費用。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        
+        const correctPassword = "8888";
+
+        function verifyPassword() {
+            const input = document.getElementById('passwordField');
+            const overlay = document.getElementById('auth-overlay');
+            const content = document.getElementById('main-content');
+
+            if (input.value === correctPassword) {
+                overlay.style.opacity = '0';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    content.style.visibility = 'visible';
+                    content.style.opacity = '1';
+                    document.body.style.overflow = 'auto';
+                }, 400);
+            } else {
+                input.classList.add('shake');
+                input.value = "";
+                setTimeout(() => input.classList.remove('shake'), 400);
+            }
+        }
+
+        document.getElementById('passwordField').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') verifyPassword();
+        });
+
+        function toggleAccordion(id) {
+            const container = document.getElementById(id);
+            const isExpanding = !container.classList.contains('is-expanded');
+
+            document.querySelectorAll('.ios-accordion-item').forEach(item => {
+                if (item.id !== id) item.classList.remove('is-expanded');
+            });
+
+            if (isExpanding) {
+                container.classList.add('is-expanded');
+            } else {
+                container.classList.remove('is-expanded');
+            }
+        }
+
+        function toggleDetails(id) {
+            document.getElementById(id).classList.toggle('is-open');
+        }
+    </script>
+</body>
+</html>
